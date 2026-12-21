@@ -1,9 +1,9 @@
-# Supply chain analyzer - VisuallyJs React
+# Supply Chain in vanilla TypeScript
 
-Supply Chain Visualization is the practice of mapping out the flow of goods, services, and information from suppliers to the end customer. It provides a visual overview of the entire supply chain network, helping businesses identify bottlenecks, optimize logistics, and improve overall transparency and efficiency.
+Inspect a logistics network alongside its Sankey representation.
 
-https://visuallyjs.com/demonstrations/supply-chain
+Run `npm install` and `npm run dev` in this directory. Open the address printed by Vite. Run `npm run typecheck` to check the TypeScript. Run `npm run build` for a production build and `npm run preview` to serve it locally.
 
-## Screenshot
+Pick By Carrier to regroup the shipments.
 
-![Supply chain screenshot](https://static.visuallyjs.com/img/app-card/supply-chain-2400.png)
+See the [implementation guide](ABOUT.md) for the data model, source files and extension points.

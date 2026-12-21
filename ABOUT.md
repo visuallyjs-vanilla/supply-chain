@@ -1,33 +1,67 @@
-# Supply Chain Analyzer Implementation
+---
+documentationVersion: 1
+visuallyjsVersion: 2
+ready: true
+---
 
-This document describes how the Supply Chain Analyzer is implemented using `@visuallyjs/browser-ui-react` and `@visuallyjs/browser-ui`.
+# Supply Chain in vanilla TypeScript
 
-## Components
+Design and analyse supply chain networks with a drag-and-drop diagram editor, configurable shipment volumes, carriers and transit modes, and a synchronised Sankey chart that automatically updates as the network changes. Pivot the chart by carrier or transit mode to explore alternative views of the same data.
 
-The application combines a network topology view with a Sankey diagram to analyze supply chain flows, using these components from `@visuallyjs/browser-ui-react`:
+## Architecture
 
-### Supply Chain Network
-- **`SurfaceProvider`**: Provides context for both the network surface and the Sankey chart.
-- **`SurfaceComponent`**: Renders the supply chain network (Suppliers, Warehouses, Retailers, etc.).
-- **`ControlsComponent`**: Standard zoom and pan controls for the network view.
-- **`SupplyChainPalette`**: A custom palette for adding new nodes to the supply chain.
-- **`SupplyChainInspector`**: A custom inspector for editing node and edge properties (e.g., transit mode, carrier, values).
+The network editor and Sankey chart read the same shipment model. The diagram owns the positioned sites and connections. The pivot is a view setting, so an operator can regroup shipments without moving the sites.
 
-### Flow Analysis
-- **`SankeyChartComponent`**: Renders a Sankey diagram that visualizes the flow of goods through the supply chain.
+The `plot` helper in [chart.ts](src/chart.ts) reads `getSurface().model` when the chart host connects. This supplies the diagram model directly to the Sankey constructor. App keeps `pivotProperty` outside that model.
 
-## Implementation Details
+## Project structure
 
-- **Integrated Model**: Both the `SurfaceComponent` and the `SankeyChartComponent` share the same underlying data model, allowing the Sankey chart to automatically update as the network structure or edge values change.
-- **JSX Rendering**: Network nodes are rendered using the custom `SupplyChainNode` JSX component.
-- **Dynamic Pivoting**: The Sankey chart supports dynamic pivoting (e.g., "By Transit Mode" or "By Carrier") to re-group the flow data for different analytical perspectives.
+- [main.ts](src/main.ts) starts the app in the page root.
+- [App.ts](src/App.ts) composes the controls and views.
+- [diagram.ts](src/diagram.ts) creates the surface in `canvas` and queues dependent tools with `whenReady`.
+- [chart.ts](src/chart.ts) creates the chart and disposes of it when its host is removed.
+- [dom.ts](src/dom.ts) builds elements with `domElement` and attaches native event handlers.
+- [Inspector.ts](src/Inspector.ts) — The inspector selects fields according to the current object.
 
-## Configuration Options
+## Initialisation
 
-- **`renderOptions`**: Defines the layout and appearance of the supply chain network.
-- **`viewOptions`**: Maps supply chain node types to the `SupplyChainNode` component and configures edge interaction events.
-- **`modelOptions`**: Includes an `edgeFactory` to set default properties for new connections.
+[Vite](vite.config.ts) loads [main.ts](src/main.ts) through [index.html](index.html). The entry point imports the styles and uses `append` from [dom.ts](src/dom.ts) to mount `App` on the `root` element. The `canvas` helper queues a microtask and checks that its host is connected before mounting the surface. `createSurface` binds the model and rendering options to that element. The [sample data](public/dataset.json) is served at `/dataset.json`.
 
-## CSS Integration
-- **VisuallyJS Core**: The core styles are included in `src/index.css` via `@import "@visuallyjs/browser-ui/css/visuallyjs.css";`.
-- **App Styles**: Custom styles for the dual-panel layout and the supply chain elements are imported from `supply-chain.css`.
+## Data model
+
+This is the first shipment in [dataset.json](public/dataset.json).
+
+```json
+{
+  "source": "S1",
+  "target": "P1",
+  "data": {
+    "value": 500,
+    "label": "Chips",
+    "transitMode": "Air",
+    "carrier": "FedEx"
+  }
+}
+```
+
+The first edge connects supplier `S1` to `P1`. The shipment value is 500, the transit mode is Air and the carrier is FedEx. The chart reads the link value for magnitude and the chosen property for grouping.
+
+## Rendering
+
+The chart host identifier includes the pivot. Selecting another grouping replaces the chart while preserving the surface. The chart uses `name` for labels and colours links by source. `resolveNodeColor` maps the site type to a colour.
+
+## User interactions
+
+Choose By Carrier. The selector assigns `carrier` to `pivotProperty`, which groups flows by carrier. Switch back to Direct and check that the site coordinates have stayed fixed. Select a connection on the canvas to inspect the underlying shipment.
+
+## Custom functionality
+
+The `edgeFactory` callback supplies defaults for a new connection, including its transit mode and carrier. If you add a grouping field, populate it on new connections as well as in the sample.
+
+## Extending the application
+
+Set the initial `pivotProperty` in [App](src/App.ts) to `carrier`. Confirm that By Carrier is selected on first load. Edit the carrier on a sample shipment and compare the grouped chart with the direct view.
+
+## Related documentation
+
+See [Building a chart](https://visuallyjs.com/docs/charts/building-a-chart?lib=vanilla) for chart components and [Adding interactivity](https://visuallyjs.com/docs/apps/adding-interactivity?lib=vanilla) for model events.

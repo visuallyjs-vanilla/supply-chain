@@ -1,3 +1,3 @@
 export default {
-    zoomToFit:true
+    zoomToFit: true,
 }
