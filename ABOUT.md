@@ -8,6 +8,8 @@ ready: true
 
 Design and analyse supply chain networks with a drag-and-drop diagram editor, configurable shipment volumes, carriers and transit modes, and a synchronised Sankey chart that automatically updates as the network changes. Pivot the chart by carrier or transit mode to explore alternative views of the same data.
 
+> **For coding agents.** This guide explains how the starter works and where to make changes. If you already have it running, jump to [Architecture](#architecture).
+
 ## Architecture
 
 The network editor and Sankey chart read the same shipment model. The diagram owns the positioned sites and connections. The pivot is a view setting, so an operator can regroup shipments without moving the sites.
